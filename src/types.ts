@@ -51,25 +51,25 @@ export interface Params {
 }
 
 export const DEFAULTS: Params = {
-  lat: 47.1368,
-  lon: 7.2468,
-  span: 7000,
+  lat: 47.13397,
+  lon: 7.24045,
+  span: 3000,
   shape: 'circle',
-  size: 100,
+  size: 95,
   corner: 10,
-  baseT: 2.4,
-  rimW: 3,
+  baseT: 1.6,
+  rimW: 8,
   rimH: 0.6,
   relief: 2.4,
   smooth: 0.5,
   terraces: 0,
   water: true,
-  waterDepth: 0.4,
+  waterDepth: 0.2,
   streets: true,
-  streetLevel: 0,
+  streetLevel: 4,
   streetW: 1,
   streetH: 0.2,
-  textMode: 'plate',
+  textMode: 'rim',
   title: 'Biel',
   subtitle: '',
   autoSub: true,
@@ -87,7 +87,7 @@ export const DEFAULTS: Params = {
   sStreets: 1,
   sFrame: 0,
   sText: 1,
-  inlay: 0.6,
+  inlay: 0.2,
 };
 
 export const FONTS = [
