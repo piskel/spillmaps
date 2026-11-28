@@ -51,8 +51,8 @@ export interface Params {
 }
 
 export const DEFAULTS: Params = {
-  lat: 47.0502,
-  lon: 8.3093,
+  lat: 47.1368,
+  lon: 7.2468,
   span: 7000,
   shape: 'circle',
   size: 100,
@@ -70,7 +70,7 @@ export const DEFAULTS: Params = {
   streetW: 1,
   streetH: 0.2,
   textMode: 'plate',
-  title: 'Luzern',
+  title: 'Biel',
   subtitle: '',
   autoSub: true,
   font: 0,
