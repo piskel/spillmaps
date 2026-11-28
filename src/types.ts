@@ -119,11 +119,15 @@ export function streetLevelOf(p: Params, span = p.span): number {
 
 // ---- URL (de)serialisation -------------------------------------------------
 
-export function paramsToHash(p: Params): string {
+/**
+ * The address bar only carries what differs from the defaults. A link meant for someone else is
+ * written out in `full`, so it keeps describing the same design if the defaults change later.
+ */
+export function paramsToHash(p: Params, full = false): string {
   const q = new URLSearchParams();
   for (const k of Object.keys(DEFAULTS) as (keyof Params)[]) {
     const v = p[k];
-    if (v === DEFAULTS[k]) continue;
+    if (!full && v === DEFAULTS[k]) continue;
     q.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
   }
   return q.toString();
