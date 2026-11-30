@@ -23,6 +23,8 @@ export function App() {
   const [model, setModel] = useState<Model | null>(null);
   const [fontsReady, setFontsReady] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
+  const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
+  const sharedTimer = useRef(0);
   const paramsRef = useRef(params);
   paramsRef.current = params;
 
@@ -111,6 +113,33 @@ export function App() {
     }
   };
 
+  // hand the design to someone else: the system share sheet on phones, the clipboard elsewhere
+  const share = async () => {
+    const p = paramsRef.current;
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${paramsToHash(p, true)}`;
+    const done = (state: 'copied' | 'failed') => {
+      setShared(state);
+      clearTimeout(sharedTimer.current);
+      sharedTimer.current = window.setTimeout(() => setShared(null), 2200);
+    };
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: p.title ? `${p.title} · Spillmaps` : 'Spillmaps', url });
+        return;
+      } catch (e) {
+        if ((e as DOMException).name === 'AbortError') return; // sheet dismissed
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      done('copied');
+    } catch {
+      // no clipboard access (insecure origin, denied permission): let the user copy it by hand
+      window.prompt('Copy this link to share your design', url);
+      done('failed');
+    }
+  };
+
   // dev-only hook for checking the generated geometry from the console
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -157,6 +186,9 @@ export function App() {
               Reset design
             </button>
           </div>
+          <button className="ghost-btn" onClick={share}>
+            <span aria-live="polite">{shared === 'copied' ? 'Link copied ✓' : 'Share design'}</span>
+          </button>
         </footer>
       </aside>
       <main className="stage">
