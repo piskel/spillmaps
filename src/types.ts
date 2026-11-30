@@ -156,7 +156,7 @@ export function paramsFromHash(hash: string): Params {
   p.lat = Math.min(84, Math.max(-84, p.lat));
   p.span = Math.min(200000, Math.max(300, p.span));
   p.size = Math.min(150, Math.max(50, p.size));
-  p.baseT = Math.min(6, Math.max(1.6, p.baseT));
+  p.baseT = Math.min(6, Math.max(0.2, p.baseT));
   p.waterDepth = Math.min(1, Math.max(0, p.waterDepth));
   p.font = Math.min(FONTS.length - 1, Math.max(0, Math.round(p.font)));
   for (const k of ['c0', 'c1', 'c2', 'c3'] as const) if (!/^#[0-9a-f]{6}$/i.test(p[k])) p[k] = DEFAULTS[k];

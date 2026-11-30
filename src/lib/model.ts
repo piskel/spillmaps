@@ -41,7 +41,8 @@ const RIM = 4;
 const PLATE = 5;
 const TEXT = 6;
 
-const MIN_FLOOR = 0.4; // an inlay never cuts closer than this to the underside
+const MIN_FLOOR = 0.4; // an inlay never cuts closer than this to the underside (less on a thinner base)
+const MIN_SKIN = 0.2; // one print layer: nothing is ever thinner than this
 const MAX_EXAGGERATION = 12;
 
 const ROAD_LEVEL: Record<string, number> = {
@@ -479,6 +480,16 @@ export function buildModel(p: Params, data: MapData | null, N: number, single = 
 
   const bodies: Body[] = [];
   const inlays = [...used].filter((s) => s !== bulk).sort();
+
+  // On a thin base, sunk water or streets could otherwise reach the underside:
+  // keep one layer everywhere, and under an inlay a floor plus one layer of colour.
+  const floor = Math.min(MIN_FLOOR, p.baseT);
+  for (let c = 0; c < cat.length; c++) {
+    if (cat[c] === OUT) continue;
+    const lo = slotOfCat[cat[c]] === bulk ? MIN_SKIN : floor + MIN_SKIN;
+    const o = c * 4;
+    for (let q = 0; q < 4; q++) if (top[o + q] < lo) top[o + q] = lo;
+  }
   if (inlays.length === 0) {
     bodies.push({ slot: bulk, positions: meshColumns(N, vx, vy, all, top, null) });
   } else {
@@ -488,7 +499,7 @@ export function buildModel(p: Params, data: MapData | null, N: number, single = 
     for (let c = 0; c < cat.length; c++) {
       if (cat[c] === OUT) continue;
       const o = c * 4;
-      for (let q = 0; q < 4; q++) cut[o + q] = Math.max(top[o + q] - p.inlay, MIN_FLOOR);
+      for (let q = 0; q < 4; q++) cut[o + q] = Math.max(top[o + q] - p.inlay, floor);
       if (slotOfCat[cat[c]] !== bulk) for (let q = 0; q < 4; q++) bulkTop[o + q] = cut[o + q];
     }
     bodies.push({ slot: bulk, positions: meshColumns(N, vx, vy, all, bulkTop, null) });

@@ -55,7 +55,7 @@ export function Controls({ params: p, set }: Props) {
         {p.shape === 'square' && (
           <Slider label="Corner radius" unit="mm" min={0} max={30} step={1} value={p.corner} onChange={(corner) => set({ corner })} />
         )}
-        <Slider label="Base thickness" unit="mm" min={1.6} max={5} step={0.2} value={p.baseT} onChange={(baseT) => set({ baseT })} />
+        <Slider label="Base thickness" unit="mm" min={0.2} max={5} step={0.2} value={p.baseT} onChange={(baseT) => set({ baseT })} />
         <Slider label="Rim width" unit="mm" min={0} max={12} step={0.5} value={p.rimW} onChange={(rimW) => set({ rimW })} />
         {p.rimW > 0 && (
           <Slider label="Rim height above terrain" unit="mm" min={0} max={2} step={0.1} value={p.rimH} onChange={(rimH) => set({ rimH })} />
