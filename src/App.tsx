@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controls } from './components/Controls';
 import { MapPicker } from './components/MapPicker';
 import { Preview } from './components/Preview';
+import { Segmented } from './components/ui';
 import { build3mf, buildStl, download, openEdges } from './lib/export';
 import { worldBox } from './lib/geo';
 import { buildModel, type MapData, type Model } from './lib/model';
@@ -25,6 +26,8 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
   const sharedTimer = useRef(0);
+  // phones show one view at a time above the settings
+  const [view, setView] = useState<'map' | 'preview'>('map');
   const paramsRef = useRef(params);
   paramsRef.current = params;
 
@@ -159,39 +162,43 @@ export function App() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <header className="brand">
-          <svg viewBox="0 0 32 32" aria-hidden>
-            <circle cx="16" cy="16" r="15" fill="var(--ink)" />
-            <g fill="none" stroke="var(--paper)" strokeWidth="1.6" strokeLinecap="round">
-              <path d="M5 20c4-6 7-1 10-5s6-6 12-3" />
-              <path d="M7 25c4-4 7 0 10-3s6-4 9-3" />
-              <path d="M6 14c3-4 6-1 8-4s5-4 9-3" />
-            </g>
-          </svg>
-          <div>
-            <h1>Spillmaps</h1>
-            <p>Topographic coasters, ready to print</p>
+        <div className="sidebar-scroll">
+          <header className="brand">
+            <svg viewBox="0 0 32 32" aria-hidden>
+              <circle cx="16" cy="16" r="15" fill="var(--ink)" />
+              <g fill="none" stroke="var(--paper)" strokeWidth="1.6" strokeLinecap="round">
+                <path d="M5 20c4-6 7-1 10-5s6-6 12-3" />
+                <path d="M7 25c4-4 7 0 10-3s6-4 9-3" />
+                <path d="M6 14c3-4 6-1 8-4s5-4 9-3" />
+              </g>
+            </svg>
+            <div>
+              <h1>Spillmaps</h1>
+              <p>Topographic coasters, ready to print</p>
+            </div>
+          </header>
+          <Controls params={params} set={set} />
+          <div className="actions">
+            <div className="export-row">
+              <button className="ghost-btn" disabled={!!busy} onClick={() => exportFile('stl')}>
+                {busy === 'stl' ? 'Preparing…' : 'STL · single colour'}
+              </button>
+              <button className="ghost-btn" onClick={() => setParams({ ...DEFAULTS, lat, lon, span, title: params.title })}>
+                Reset design
+              </button>
+            </div>
+            <button className="ghost-btn" onClick={share}>
+              <span aria-live="polite">{shared === 'copied' ? 'Link copied ✓' : 'Share design'}</span>
+            </button>
           </div>
-        </header>
-        <Controls params={params} set={set} />
+        </div>
         <footer className="export">
           <button className="primary-btn" disabled={!!busy} onClick={() => exportFile('3mf')}>
             {busy === '3mf' ? 'Preparing…' : `Download 3MF${params.colorCount > 1 ? ' · multicolour' : ''}`}
           </button>
-          <div className="export-row">
-            <button className="ghost-btn" disabled={!!busy} onClick={() => exportFile('stl')}>
-              {busy === 'stl' ? 'Preparing…' : 'STL · single colour'}
-            </button>
-            <button className="ghost-btn" onClick={() => setParams({ ...DEFAULTS, lat, lon, span, title: params.title })}>
-              Reset design
-            </button>
-          </div>
-          <button className="ghost-btn" onClick={share}>
-            <span aria-live="polite">{shared === 'copied' ? 'Link copied ✓' : 'Share design'}</span>
-          </button>
         </footer>
       </aside>
-      <main className="stage">
+      <main className={`stage show-${view}`}>
         <MapPicker params={params} onMove={onMove} />
         <section className="preview-wrap">
           <Preview model={model} palette={palette} size={params.size} />
@@ -208,6 +215,16 @@ export function App() {
             )}
           </div>
         </section>
+        <div className="view-switch">
+          <Segmented
+            value={view}
+            options={[
+              { value: 'map', label: 'Map' },
+              { value: 'preview', label: 'Preview' },
+            ]}
+            onChange={setView}
+          />
+        </div>
       </main>
     </div>
   );

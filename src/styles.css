@@ -84,6 +84,11 @@ select {
   font-size: 12px;
 }
 
+/* only a real box on phones, where the whole sidebar scrolls as one */
+.sidebar-scroll {
+  display: contents;
+}
+
 .controls {
   flex: 1;
   min-height: 0;
@@ -432,13 +437,24 @@ input[type='range']:focus-visible::-webkit-slider-thumb {
 
 /* ---------- buttons ---------- */
 
-.export {
+.export,
+.actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 18px 16px;
-  border-top: 1px solid var(--line);
   background: var(--panel);
+}
+
+/* the secondary actions come first in the DOM so that they can scroll with the settings on phones */
+.export {
+  order: 1;
+  padding: 14px 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.actions {
+  order: 2;
+  padding: 8px 18px 16px;
 }
 
 .export-row {
@@ -538,6 +554,10 @@ button:focus-visible {
   height: 30px;
 }
 
+.view-switch {
+  display: none;
+}
+
 .map-frame {
   position: absolute;
   top: 50%;
@@ -624,26 +644,146 @@ button:focus-visible {
   }
 }
 
+/* phones: one view pinned on top, settings scrolling below, download pinned at the bottom.
+   The page itself never scrolls, so a touch on a view always moves that view. */
 @media (max-width: 720px) {
-  body {
-    overflow: auto;
+  :root {
+    font-size: 14px;
   }
 
   .app {
     display: flex;
     flex-direction: column-reverse;
-    height: auto;
+    height: 100dvh;
   }
 
   .stage {
-    height: 120vh;
+    position: relative;
+    flex: none;
+    height: 42dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* both views keep their size and stay rendered; only one is shown */
+  .stage > .map-picker,
+  .stage > .preview-wrap {
+    grid-area: 1 / 1;
+    border: 0;
+  }
+
+  .stage.show-map > .preview-wrap,
+  .stage.show-preview > .map-picker {
+    visibility: hidden;
+  }
+
+  /* the map's attribution control sets its own visibility */
+  .stage.show-preview > .map-picker * {
+    visibility: hidden !important;
+  }
+
+  .view-switch {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    top: 10px;
+    left: 10px;
+    width: 168px;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  }
+
+  /* no room for the hint next to the switch and the attribution */
+  .map-picker > .panel-tag {
+    display: none;
   }
 
   .sidebar {
+    flex: 1;
     border-right: 0;
+  }
+
+  .sidebar-scroll {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .controls {
     overflow: visible;
+  }
+
+  .actions {
+    padding: 16px 18px 20px;
+  }
+
+  .export {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  /* larger touch targets; 16px text stops iOS zooming the page when a field is focused */
+  .section > summary {
+    padding: 15px 18px;
+  }
+
+  .section-body {
+    gap: 16px;
+  }
+
+  input[type='text'],
+  input[type='search'],
+  select {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  input[type='range'] {
+    height: 30px;
+    touch-action: pan-y;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    margin-top: -10px;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 21px;
+    height: 21px;
+  }
+
+  .segmented button {
+    height: 36px;
+  }
+
+  .toggle {
+    min-height: 30px;
+  }
+
+  .slots {
+    gap: 12px;
+  }
+
+  .slots button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .primary-btn {
+    height: 46px;
+  }
+
+  .ghost-btn {
+    height: 40px;
+  }
+
+  .preview-reset {
+    top: 10px;
+    right: 10px;
+    height: 34px;
   }
 }
